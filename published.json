@@ -22,5 +22,17 @@
         "done": false
       }
     }
+  },
+  "374105269/snake": {
+    "owner": "driftglass-tb",
+    "repository": 1513245152,
+    "versions": {
+      "1.0": {
+        "commit": "d78c4913364526dec7f0b5c77024e27a238ae1aa",
+        "sha256": "abf949412781b06f705ac064b2e2cbc9d1b57a3fde4e673bc2cd4273056e55c0",
+        "issue": 5,
+        "done": false
+      }
+    }
   }
 }
