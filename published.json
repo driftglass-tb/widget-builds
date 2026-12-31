@@ -10,5 +10,17 @@
         "done": true
       }
     }
+  },
+  "374105269/weather": {
+    "owner": "driftglass-tb",
+    "repository": 1513245152,
+    "versions": {
+      "1.0": {
+        "commit": "d78c4913364526dec7f0b5c77024e27a238ae1aa",
+        "sha256": "95d4e694c63ff5384d649aab5d5874afec40f1b8492aae3728eb483a41f81159",
+        "issue": 3,
+        "done": false
+      }
+    }
   }
 }
