@@ -1,0 +1,23 @@
+name: Build a widget
+description: Builds and signs a widget, so that others can use it. The answer takes a few minutes.
+title: "Build: "
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: A public repository of yours on GitHub, such as `you/my-widget`.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The full id. It has to be on the default branch.
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: Folder
+      description: Where `widget.ts` is. Leave it empty if that's not in a folder.

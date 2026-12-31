@@ -1,0 +1,113 @@
+# Builds what an issue asks for. See the README for why it's in three jobs.
+name: Build a widget
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      request: ${{ steps.check.outputs.request }}
+      repository: ${{ steps.check.outputs.repository }}
+      commit: ${{ steps.check.outputs.commit }}
+      error: ${{ steps.check.outputs.error }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - id: check
+        run: node scripts/check.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # Has files of a stranger, so it gets no token that can do anything, and no key.
+  compile:
+    needs: check
+    if: needs.check.outputs.request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      error: ${{ steps.compile.outputs.error }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false, path: ours }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: driftglass
+          repository: driftglass-tb/driftglass
+          ref: 1b44b2fbea061063d11be545b0c3acdd69f1749e # of 31 December 2026
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: widget
+          repository: ${{ needs.check.outputs.repository }}
+          ref: ${{ needs.check.outputs.commit }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - id: compile
+        run: node ours/scripts/compile.mjs
+        env:
+          REQUEST: ${{ needs.check.outputs.request }}
+      - if: "!steps.compile.outputs.error"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: widget, path: out, if-no-files-found: error, retention-days: 7 }
+
+  # The only one with the key. It takes the result of the job above from this same run, and
+  # says itself who it's from.
+  sign:
+    needs: [check, compile]
+    if: "!needs.compile.outputs.error"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: signing
+    permissions:
+      contents: write
+    outputs:
+      error: ${{ steps.sign.outputs.error }}
+      address: ${{ steps.publish.outputs.address }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: widget, path: out }
+      - id: sign
+        run: node scripts/sign.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUEST: ${{ needs.check.outputs.request }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      - id: publish
+        if: "!steps.sign.outputs.error"
+        run: node scripts/publish.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUEST: ${{ needs.check.outputs.request }}
+
+  answer:
+    needs: [check, compile, sign]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: node scripts/answer.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ERROR: ${{ needs.check.outputs.error || needs.compile.outputs.error || needs.sign.outputs.error }}
+          ADDRESS: ${{ needs.sign.outputs.address }}
