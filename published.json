@@ -1,1 +1,14 @@
-{}
+{
+  "374105269/usage": {
+    "owner": "driftglass-tb",
+    "repository": 1513245152,
+    "versions": {
+      "1.0": {
+        "commit": "d78c4913364526dec7f0b5c77024e27a238ae1aa",
+        "sha256": "86c7906083fcdef32990fdb541fef79aaefeb39e9e161c0fc776f01d9858aafa",
+        "issue": 2,
+        "done": false
+      }
+    }
+  }
+}
