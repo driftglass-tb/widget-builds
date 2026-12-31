@@ -59,6 +59,8 @@ test('says itself who it is from', () => {
   const made = describe({ ...built, publisher: { id: 9, name: 'evil' }, more: 1 }, script, request);
   assert.deepEqual(made.publisher, { id: 1, name: 'me' });
   assert.equal(made.more, undefined);
+  assert.ok(!('images' in made));
+  assert.deepEqual(describe({ ...built, images: { 'a.png': 'aGk=' } }, script, request).images, { 'a.png': 'aGk=' });
   assert.equal(made.files['widget.js'], createHash('sha256').update(script).digest('hex'));
   const before = { repository: 5, versions: { '0.9': {} } };
   assert.ok(describe(built, script, request, before));
@@ -66,7 +68,7 @@ test('says itself who it is from', () => {
   assert.throws(() => describe(built, script, request, { repository: 5, versions: { '1.0': { commit, done: true } } }), Refused);
   assert.throws(() => describe(built, script, request, { repository: 5, versions: { '1.0': { commit: 'b' } } }), Refused);
   assert.ok(describe(built, script, request, { repository: 5, versions: { '1.0': { commit, done: false } } }));
-  for (const wrong of [{ id: 'A b' }, { title: 'a\nb' }, { size: 'huge' }, { needs: { a: { type: 'run' } } }, { needs: null }, { version: 'x' }]) {
+  for (const wrong of [{ id: 'A b' }, { title: 'a\nb' }, { size: 'huge' }, { needs: { a: { type: 'run' } } }, { needs: null }, { version: 'x' }, { images: { 'a.png': 5 } }, { images: { 'a.exe': 'aGk=' } }, { images: ['aGk='] }, { images: { 'a.png': 'a'.repeat(800 << 10) } }]) {
     assert.throws(() => describe({ ...built, ...wrong }, script, request), /never should/);
   }
 });
