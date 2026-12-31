@@ -43,7 +43,7 @@
         "commit": "d78c4913364526dec7f0b5c77024e27a238ae1aa",
         "sha256": "6ff7f7a47144d71fc7bfe47631850c0b9450c85b43c065f4d94ae974fa7c36bd",
         "issue": 4,
-        "done": false
+        "done": true
       }
     }
   }
