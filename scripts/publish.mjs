@@ -55,7 +55,11 @@ const unless = async (isThere, work) => {
 // So it only gets what's missing, and nothing of it is ever taken away.
 await unless(release, () => gh('create', tag, '--title', `${title} ${version}`, '--notes', notes));
 for (const file of files) {
-  const isThere = async () => (await release()).assets.some(asset => asset.name === basename(file) && asset.state === 'uploaded');
+  const find = async () => (await release()).assets.find(asset => asset.name === basename(file));
+  const isThere = async () => (await find())?.state === 'uploaded';
+  // An upload that was cut off is in the way, and can't be used by anyone.
+  const rest = await find();
+  if (rest?.state === 'starter') gh('delete-asset', tag, rest.name, '--yes');
   await unless(isThere, () => gh('upload', tag, file));
 }
 await writeDown(true);
