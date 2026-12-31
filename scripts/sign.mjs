@@ -14,12 +14,16 @@ const kinds = [
 
 /** The `widget.json` that's signed. `before` is what was published of this widget. */
 export function describe(built, script, request, before) {
-  const { id, title, description, version, size, needs, compiler } = built;
+  const { id, title, description, version, size, needs, compiler, images } = built;
   const isText = (text, most) => typeof text === 'string' && text.trim() !== '' && text.length <= most && !/\p{C}/u.test(text);
   const isRight = /^[a-z0-9-]{1,40}$/.test(id) && isText(title, 60) && isText(description, 200)
     && /^\d+(\.\d+){0,2}$/.test(version) && ['small', 'wide', 'large'].includes(size)
     && needs && typeof needs === 'object' && Object.values(needs).every(need => kinds.includes(need?.type));
-  if (!isRight || script.length > 1 << 20) throw new Error('The compiler gave something that it never should.');
+  // Driftglass checks what's in them.
+  const areImages = images === undefined || (images && typeof images === 'object' && !Array.isArray(images)
+    && Object.entries(images).every(([name, data]) => name.endsWith('.png') && typeof data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(data))
+    && JSON.stringify(images).length <= 750 << 10);
+  if (!isRight || !areImages || script.length > 1 << 20) throw new Error('The compiler gave something that it never should.');
   if (before && before.repository !== request.repositoryId) {
     throw new Refused(`You already have a widget with the id “${id}”, from another repository. Give this one another id.`);
   }
@@ -38,6 +42,7 @@ export function describe(built, script, request, before) {
     compiler,
     needs,
     files: { 'widget.js': hash(script) },
+    ...(images && { images }),
   };
 }
 
