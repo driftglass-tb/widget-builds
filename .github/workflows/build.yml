@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
           path: driftglass
           repository: driftglass-tb/driftglass
-          ref: 134c2ee08b36119b01eeeee0176ec1689b4025de # 0.7.0
+          ref: 45b7f8d16fbdd0ab8990af3871cfa22ffca38278 # 0.8.0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false

@@ -8,7 +8,7 @@ import { Refused, give, published, run } from './shared.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const kinds = [
-  'clock', 'system.cpu', 'system.memory', 'system.disks', 'files.json', 'files.newest', 'http.get', 'setting.text',
+  'clock', 'system.cpu', 'system.memory', 'system.disks', 'files.json', 'files.newest', 'http.get', 'http.image', 'setting.text',
   'setting.number', 'setting.toggle', 'setting.choice', 'setting.secret', 'storage', 'link', 'links', 'copy',
 ];
 
@@ -21,8 +21,8 @@ export function describe(built, script, request, before) {
     && needs && typeof needs === 'object' && Object.values(needs).every(need => kinds.includes(need?.type));
   // Driftglass checks what's in them.
   const areImages = images === undefined || (images && typeof images === 'object' && !Array.isArray(images)
-    && Object.entries(images).every(([name, data]) => name.endsWith('.png') && typeof data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(data))
-    && JSON.stringify(images).length <= 750 << 10);
+    && Object.entries(images).every(([name, data]) => /\.(png|jpe?g|webp|gif)$/.test(name) && typeof data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(data))
+    && JSON.stringify(images).length <= 1 << 20);
   if (!isRight || !areImages || script.length > 1 << 20) throw new Error('The compiler gave something that it never should.');
   if (before && before.repository !== request.repositoryId) {
     throw new Refused(`You already have a widget with the id “${id}”, from another repository. Give this one another id.`);
